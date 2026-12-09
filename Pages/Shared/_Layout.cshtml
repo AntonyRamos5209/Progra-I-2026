@@ -1,0 +1,76 @@
+@{
+    var sesion = ViewContext.HttpContext.Session;
+    var rol = sesion.GetString("Rol") ?? "";
+    var usuario = sesion.GetString("Usuario") ?? "";
+    string Act(string seccion) => (ViewData["Seccion"] as string) == seccion ? "activo" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#16365f" />
+    <title>@ViewData["Title"] - Centro de Gestión Digital</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body id="principio">
+    <header class="topbar">
+        <nav class="nav">
+            <a class="marca-identidad" asp-page="/Index" aria-label="Centro de Gestión Digital, inicio">
+                <span class="marca-simbolo">CG</span>
+                <span class="marca-texto"><strong>Centro de Gestión Digital</strong><small>Administración y herramientas</small></span>
+            </a>
+            <div class="nav-derecha">
+                <div class="nav-links">
+                    <a class="@Act("inicio")" asp-page="/Index">Dashboard</a>
+                    @if (rol != "Cliente") { <a asp-page="/Registros/Crud" asp-route-tipo="Productos">Productos</a> }
+                    @if (rol == "Cliente") { <a asp-page="/Tienda/Index">Tienda</a><a asp-page="/Tienda/Carrito">Carrito</a><a class="@Act("cuenta")" asp-page="/Cuenta/Index">Mi cuenta</a> }
+                    @if (rol == "Dueño") { <a asp-page="/Nomina">Jornadas y pagos</a><a asp-page="/Usuarios/Nuevo">Nuevo usuario</a> }
+                    <a class="@Act("calc")" asp-page="/Calculadora">Calculadora</a>
+                    <a class="@Act("conv")" asp-page="/Conversor">Conversor</a>
+                    <a class="@Act("quiz")" asp-page="/Quiz">Quiz</a>
+                    <a class="@Act("hist")" asp-page="/Historial">Historial</a>
+                </div>
+                <div class="sesion-nav">
+                    <span class="sesion-datos"><strong>@usuario</strong><small>@rol</small></span>
+                    <a class="salir" asp-page="/Salir">Salir</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        @RenderBody()
+        @if (ViewData["Regreso"] is true)
+        {
+            <div class="regreso">
+                <a class="btn-sec" href="#principio" data-registrar-accion="Ir al principio de la página">↑ Ir al principio</a>
+                <a class="btn" asp-page="/Index">⌂ Volver al Dashboard</a>
+            </div>
+        }
+    </main>
+
+    <footer>© 2026 Centro de Gestión Digital <span>·</span> Administración, registro y herramientas</footer>
+
+    <form id="formAccionNavegacion" method="post" asp-page="/Index" asp-page-handler="RegistrarAccion" hidden>
+        <input type="hidden" name="accion" value="" />
+    </form>
+
+    <script>
+        document.querySelectorAll('[data-registrar-accion]').forEach(function (control) {
+            control.addEventListener('click', function () {
+                const formulario = document.getElementById('formAccionNavegacion');
+                formulario.querySelector('input[name="accion"]').value = control.dataset.registrarAccion || 'Acción de interfaz';
+                fetch(formulario.action, {
+                    method: 'POST',
+                    body: new FormData(formulario),
+                    credentials: 'same-origin',
+                    keepalive: true
+                }).catch(function () { /* La navegación no depende de esta auditoría auxiliar. */ });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

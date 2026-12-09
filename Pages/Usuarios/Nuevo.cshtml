@@ -1,0 +1,68 @@
+@page
+@model PaginaWebOficial.Pages.Usuarios.NuevoModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nuevo usuario - Centro de Gestión Digital</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <main class="contenedor">
+        <section class="hero">
+            <h1>Crear nuevo usuario</h1>
+            <p>Selecciona el tipo de cuenta que deseas registrar.</p>
+        </section>
+
+        <div class="menu">
+            <a class="opcion" asp-page="/Usuarios/Nuevo" asp-route-rol="Empleado"><strong>Nuevo empleado</strong></a>
+            <a class="opcion" asp-page="/Usuarios/Nuevo" asp-route-rol="Cliente"><strong>Nuevo cliente</strong></a>
+            <a class="opcion" asp-page="/Usuarios/Nuevo" asp-route-rol="Dueño"><strong>Nuevo dueño</strong></a>
+        </div>
+
+        @if (Model.RolSeleccionado)
+        {
+            <section class="panel">
+                <h2>Registrar @Model.Rol</h2>
+                @if (Model.Rol == "Dueño")
+                {
+                    <p class="aviso">Para autorizar el cambio, escribe el nombre de usuario y la contraseña del dueño actual. Si los datos son correctos, la cuenta anterior será eliminada y esta nueva cuenta se convertirá en la única cuenta Dueño.</p>
+                }
+                <form method="post">
+                    <input type="hidden" asp-for="Rol" />
+                    <label asp-for="Usuario">Nombre de usuario nuevo</label>
+                    <input asp-for="Usuario" required minlength="3" autocomplete="username" />
+
+                    <label asp-for="Contrasena">Contraseña nueva</label>
+                    <input asp-for="Contrasena" type="password" required minlength="4" autocomplete="new-password" />
+
+                    @if (Model.Rol == "Dueño")
+                    {
+                        <label asp-for="UsuarioDuenoActual">Nombre de usuario del dueño actual</label>
+                        <input asp-for="UsuarioDuenoActual" required autocomplete="username" />
+
+                        <label asp-for="ContrasenaDuenoActual">Contraseña del dueño actual</label>
+                        <input asp-for="ContrasenaDuenoActual" type="password" required autocomplete="current-password" />
+                    }
+
+                    <button class="btn" type="submit">Guardar usuario</button>
+                </form>
+                @if (Model.Mensaje != null)
+                {
+                    <p role="status">@Model.Mensaje</p>
+                }
+                <a class="btn-sec" asp-page="/Acceso">Volver al acceso</a>
+            </section>
+        }
+        else
+        {
+            <p>Selecciona primero el tipo de cuenta que deseas crear.</p>
+            <a class="btn-sec" asp-page="/Acceso">Volver al acceso</a>
+        }
+    </main>
+</body>
+</html>

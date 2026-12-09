@@ -1,0 +1,109 @@
+@page
+@model PaginaWebOficial.Pages.QuizModel
+@{
+    ViewData["Title"] = "Quiz";
+    ViewData["Seccion"] = "quiz";
+    ViewData["Regreso"] = true;
+
+    // En el modo libre se exige responder cada pregunta.
+    // En el modo contra reloj se permiten respuestas pendientes para enviar al agotarse el tiempo.
+    bool respuestaObligatoria = !Model.EsContraReloj && !Model.Calificado;
+}
+
+@if (string.IsNullOrEmpty(Model.Modo))
+{
+    <section class="quiz-intro">
+        <span class="sobre-titulo">APRENDE Y COMPRUEBA</span>
+        <h1 class="titulo">Quiz del Centro de Gestión Digital</h1>
+        <p class="sub">Elige cómo deseas responder. Las preguntas se adaptan a las funciones disponibles para tu cuenta.</p>
+    </section>
+    <div class="quiz-modos">
+        <a class="quiz-modo-card" asp-page="/Quiz" asp-route-modo="libre" asp-route-nuevo="true">
+            <span class="quiz-modo-icono">∞</span><span class="quiz-modo-etiqueta">A TU RITMO</span>
+            <h2>Quiz sin límite</h2><p>Responde con tranquilidad, sin cronómetro ni límite de tiempo.</p><strong>Comenzar quiz <span>→</span></strong>
+        </a>
+        <a class="quiz-modo-card quiz-modo-tiempo" asp-page="/Quiz" asp-route-modo="contrarreloj" asp-route-nuevo="true">
+            <span class="quiz-modo-icono">◷</span><span class="quiz-modo-etiqueta">DESAFÍO</span>
+            <h2>Quiz contra reloj</h2><p>Tienes un minuto para responder tantas preguntas como puedas.</p><strong>Iniciar desafío <span>→</span></strong>
+        </a>
+    </div>
+}
+else
+{
+    <section class="quiz-cabecera">
+        <div><span class="sobre-titulo">CUESTIONARIO PERSONALIZADO</span><h1 class="titulo">@(Model.EsContraReloj ? "Quiz contra reloj" : "Quiz sin límite")</h1><p class="sub">@Model.Preguntas.Count preguntas relacionadas con las funciones disponibles en tu cuenta.</p></div>
+        @if (Model.EsContraReloj && !Model.Calificado)
+        {
+            <div class="quiz-cronometro" id="quizCronometro" aria-live="polite"><small>TIEMPO RESTANTE</small><strong id="quizTiempo">01:00</strong></div>
+        }
+    </section>
+
+    @if (Model.Calificado)
+    {
+        <div class="quiz-resultado">
+            <span class="quiz-resultado-icono">✓</span>
+            <div><strong>Aciertos: @Model.Puntos / @Model.Respondidas</strong><p>@if (Model.TiempoAgotado) { <text>El tiempo terminó. Se calificaron únicamente las preguntas que alcanzaste a responder.</text> } else { <text>Has finalizado el cuestionario. Puedes intentarlo de nuevo cuando quieras.</text> }</p><small>Preguntas contestadas: @Model.Respondidas de @Model.Preguntas.Count.</small></div>
+        </div>
+    }
+
+    <form method="post" class="panel quiz-form" id="formQuiz">
+        <input type="hidden" name="Modo" value="@Model.Modo" />
+        @for (int i = 0; i < Model.Preguntas.Count; i++)
+        {
+            var pregunta = Model.Preguntas[i];
+            bool correcta = Model.Calificado && Model.Elegidas[i] == pregunta.Correcta;
+            <fieldset class="pregunta @(Model.Calificado ? (correcta ? "acierto" : (Model.Elegidas[i] >= 0 ? "fallo" : "sin-respuesta")) : "")">
+                <legend><span class="num">@(i + 1)</span>@pregunta.Texto</legend>
+                @for (int j = 0; j < pregunta.Opciones.Length; j++)
+                {
+                    string clase = !Model.Calificado ? "" : j == pregunta.Correcta ? "ok" : (Model.Elegidas[i] == j ? "mal" : "");
+                    <label class="opc @clase">
+                        <input type="radio" name="q@(i)" value="@j" checked="@(Model.Calificado && Model.Elegidas[i] == j)" disabled="@Model.Calificado" required="@respuestaObligatoria" />
+                        <span>@pregunta.Opciones[j]</span>
+                        @if (Model.Calificado && clase == "ok") { <span class="marca">✔ @(Model.Elegidas[i] == j ? "Tu respuesta: correcta" : "Respuesta correcta")</span> }
+                        else if (Model.Calificado && clase == "mal") { <span class="marca">✘ Tu respuesta: incorrecta</span> }
+                    </label>
+                }
+            </fieldset>
+        }
+        @if (Model.Calificado)
+        {
+            <div class="acciones"><a class="btn" asp-page="/Quiz">Volver a elegir modo</a><a class="btn-sec" asp-page="/Quiz" asp-route-modo="@Model.Modo" asp-route-nuevo="true">Repetir este quiz</a></div>
+        }
+        else
+        {
+            <div class="quiz-acciones"><button type="submit" class="ancho">Finalizar y calificar</button><a class="btn-sec" asp-page="/Quiz">Cancelar quiz</a></div>
+        }
+    </form>
+
+    @if (Model.EsContraReloj && !Model.Calificado)
+    {
+        <input type="hidden" id="quizInicioUtc" value="@Model.InicioUtc.ToString("O")" />
+        <script>
+            (function () {
+                const timer = document.getElementById('quizTiempo');
+                const form = document.getElementById('formQuiz');
+                const inicioInput = document.getElementById('quizInicioUtc');
+                if (!timer || !form || !inicioInput) return;
+                const inicio = new Date(inicioInput.value).getTime();
+                let enviado = false;
+                function actualizar() {
+                    const restante = Math.max(0, 60 - Math.floor((Date.now() - inicio) / 1000));
+                    const minutos = String(Math.floor(restante / 60)).padStart(2, '0');
+                    const segundos = String(restante % 60).padStart(2, '0');
+                    timer.textContent = minutos + ':' + segundos;
+                    const caja = document.getElementById('quizCronometro');
+                    if (caja) caja.classList.toggle('quiz-tiempo-alerta', restante <= 20);
+                    if (restante <= 0 && !enviado) {
+                        enviado = true;
+                        form.requestSubmit();
+                        return;
+                    }
+                    if (!enviado) window.setTimeout(actualizar, 250);
+                }
+                actualizar();
+                form.addEventListener('submit', function () { enviado = true; });
+            })();
+        </script>
+    }
+}

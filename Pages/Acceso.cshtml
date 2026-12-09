@@ -1,0 +1,99 @@
+@page
+@model PaginaWebOficial.Pages.AccesoModel
+@{
+    Layout = null;
+    var mostrarCarga = !Model.RolSeleccionado;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acceso - Centro de Gestión Digital</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="acceso-body">
+    @if (mostrarCarga)
+    {
+        <div class="pantalla-carga" id="pantallaCarga" aria-live="polite">
+            <div class="carga-contenido">
+                <div class="carga-simbolo"><span>CG</span></div>
+                <div class="carga-etiqueta">SISTEMA DE ADMINISTRACIÓN</div>
+                <h1>Centro de Gestión Digital</h1>
+                <p>Organizando tus herramientas y preparando tu espacio de trabajo.</p>
+                <div class="carga-progreso"><span></span></div>
+                <div class="carga-estado"><span class="punto-activo"></span> Preparando el sistema...</div>
+            </div>
+            <div class="carga-pie">GESTIÓN · CONTROL · PRODUCTIVIDAD</div>
+        </div>
+    }
+
+    <main class="contenedor acceso-contenedor" id="contenidoAcceso" style="@(mostrarCarga ? "visibility:hidden;opacity:0" : "")">
+        <section class="hero acceso-hero">
+            <span class="sobre-titulo">SISTEMA DE ADMINISTRACIÓN</span>
+            <h1>Centro de Gestión Digital</h1>
+            <p>Bienvenido. Selecciona tu tipo de usuario para continuar.</p>
+        </section>
+
+        <div class="menu acceso-menu">
+            <a class="opcion" style="--c:#b18a35" asp-page="/Acceso" asp-route-rol="Dueño">
+                <span class="icono">♛</span><strong>Dueño</strong>
+                <span class="txt">Acceso completo a la administración del sistema.</span>
+                <span class="ir">Ingresar como dueño →</span>
+            </a>
+            <a class="opcion" style="--c:#1f659e" asp-page="/Acceso" asp-route-rol="Empleado">
+                <span class="icono">♙</span><strong>Empleado</strong>
+                <span class="txt">Acceso a las funciones de trabajo autorizadas.</span>
+                <span class="ir">Ingresar como empleado →</span>
+            </a>
+            <a class="opcion" style="--c:#0f766e" asp-page="/Acceso" asp-route-rol="Cliente">
+                <span class="icono">◎</span><strong>Cliente</strong>
+                <span class="txt">Acceso a la tienda y herramientas disponibles.</span>
+                <span class="ir">Ingresar como cliente →</span>
+            </a>
+            <a class="opcion" style="--c:#5b3fa0" asp-page="/Usuarios/Nuevo">
+                <span class="icono">＋</span><strong>Nuevo usuario</strong>
+                <span class="txt">Solicita o registra una nueva cuenta de usuario.</span>
+                <span class="ir">Crear cuenta →</span>
+            </a>
+        </div>
+
+        @if (Model.RolSeleccionado)
+        {
+            <section class="panel acceso-login">
+                <h2>Iniciar sesión: @Model.Rol</h2>
+                <form method="post">
+                    <input type="hidden" asp-for="Rol" />
+                    <label>Nombre de usuario</label>
+                    <input asp-for="Usuario" required autocomplete="username" />
+                    <label>Contraseña</label>
+                    <input asp-for="Contrasena" type="password" required autocomplete="current-password" />
+                    <button class="btn" type="submit">Ingresar</button>
+                    @if (Model.Error != null)
+                    {
+                        <p class="error">@Model.Error</p>
+                    }
+                </form>
+            </section>
+        }
+        <p class="acceso-nota">Acceso seguro · Información administrada en SQL Server</p>
+    </main>
+
+    @if (mostrarCarga)
+    {
+        <script>
+            (function () {
+                const carga = document.getElementById('pantallaCarga');
+                const contenido = document.getElementById('contenidoAcceso');
+                window.setTimeout(function () {
+                    carga.classList.add('carga-finalizada');
+                    contenido.style.visibility = 'visible';
+                    contenido.style.opacity = '1';
+                    contenido.classList.add('acceso-visible');
+                    window.setTimeout(function () { carga.remove(); }, 650);
+                }, 2300);
+            })();
+        </script>
+    }
+</body>
+</html>

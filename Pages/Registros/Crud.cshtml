@@ -1,0 +1,113 @@
+@page "/Registros/{tipo}"
+@model PaginaWebOficial.Pages.Registros.CrudModel
+@{
+    ViewData["Title"] = Model.Titulo;
+    ViewData["Seccion"] = "registros";
+    ViewData["Regreso"] = true;
+}
+
+<h1 class="titulo">Formulario de @Model.Titulo</h1>
+<p class="sub">Agrega, consulta, modifica y elimina registros. La búsqueda filtra los datos de este formulario.</p>
+
+<section class="panel">
+    <h2>@(Model.Formulario.Id == 0 ? "Agregar registro" : "Actualizar registro")</h2>
+    <form method="post" asp-page-handler="Guardar" asp-route-tipo="@Model.Tipo" class="formulario-crud">
+        <input type="hidden" asp-for="Formulario.Id" />
+        <div asp-validation-summary="ModelOnly" class="validacion"></div>
+
+        <label>
+            @(Model.EsProveedor ? "Nombre de la empresa" : Model.EsCategoria ? "Nombre de la categoría" : Model.EsProducto ? "Nombre del producto" : Model.EsEmpleado ? "Nombre del empleado" : "Nombre del cliente")
+            <input asp-for="Formulario.Nombre" maxlength="150" required />
+            <span asp-validation-for="Formulario.Nombre" class="validacion"></span>
+        </label>
+
+        @if (Model.EsCliente)
+        {
+            <div class="fila">
+                <label>Correo electrónico <input asp-for="Formulario.Correo" type="email" /></label>
+                <label>Teléfono <input asp-for="Formulario.Telefono" /></label>
+            </div>
+        }
+        else if (Model.EsProducto)
+        {
+            <label>Descripción <textarea asp-for="Formulario.Descripcion" rows="2"></textarea></label>
+            <div class="fila">
+                <label>Precio (USD) <input asp-for="Formulario.Precio" type="number" min="0" step="0.01" required /></label>
+                <label>Existencias <input asp-for="Formulario.Stock" type="number" min="0" step="1" required /></label>
+            </div>
+        }
+        else if (Model.EsProveedor)
+        {
+            <div class="fila">
+                <label>Persona de contacto <input asp-for="Formulario.Contacto" /></label>
+                <label>Correo electrónico <input asp-for="Formulario.Correo" type="email" /></label>
+            </div>
+            <label>Teléfono <input asp-for="Formulario.Telefono" /></label>
+        }
+        else if (Model.EsCategoria)
+        {
+            <label>Descripción <textarea asp-for="Formulario.Descripcion" rows="2"></textarea></label>
+        }
+        else if (Model.EsEmpleado)
+        {
+            <div class="fila">
+                <label>Cargo <input asp-for="Formulario.Cargo" required /></label>
+                <label>Correo electrónico <input asp-for="Formulario.Correo" type="email" /></label>
+            </div>
+            <label>Teléfono <input asp-for="Formulario.Telefono" /></label>
+        }
+
+        <div class="acciones">
+            <button type="submit">@(Model.Formulario.Id == 0 ? "Guardar registro" : "Actualizar registro")</button>
+            @if (Model.Formulario.Id != 0)
+            {
+                <a class="btn-sec" asp-page="/Registros/Crud" asp-page-handler="Cancelar" asp-route-tipo="@Model.Tipo">Cancelar edición</a>
+            }
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="encabezado-listado">
+        <div>
+            <h2>Registros guardados</h2>
+            <p class="nota">Total encontrados: @Model.Items.Count</p>
+        </div>
+        <form method="get" asp-page="/Registros/Crud" asp-route-tipo="@Model.Tipo" class="busqueda">
+            <input type="search" name="buscar" value="@Model.Buscar" placeholder="Buscar en @Model.Titulo..." />
+            <button type="submit">Buscar</button>
+            <a class="btn-sec" asp-page="/Registros/Crud" asp-page-handler="Limpiar" asp-route-tipo="@Model.Tipo">Limpiar</a>
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="vacio">No hay registros que mostrar. Agrega uno o cambia el texto de búsqueda.</div>
+    }
+    else
+    {
+        <div class="scroll">
+            <table class="tabla">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Información</th><th>Acciones</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Nombre</td>
+                        <td>@Model.Informacion(item)</td>
+                        <td>
+                            <div class="acciones-tabla">
+                                <a class="btn-mini" asp-page="/Registros/Crud" asp-route-tipo="@Model.Tipo" asp-route-editar="@item.Id">Editar</a>
+                                <form method="post" asp-page-handler="Eliminar" asp-route-tipo="@Model.Tipo" asp-route-id="@item.Id" onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
+                                    <button class="btn-mini peligro" type="submit">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

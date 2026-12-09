@@ -1,0 +1,29 @@
+@page
+@model PaginaWebOficial.Pages.CalculadoraModel
+@{
+    ViewData["Title"] = "Calculadora";
+    ViewData["Seccion"] = "calc";
+    ViewData["Regreso"] = true;
+}
+
+<h1 class="titulo">Calculadora</h1>
+<form method="post" class="panel">
+    <div asp-validation-summary="ModelOnly" class="validacion"></div>
+    <div class="fila">
+        <label>Número A <input asp-for="A" type="number" step="any" required /></label>
+        <label>Número B <input asp-for="B" type="number" step="any" required /></label>
+    </div>
+    <div class="teclas">
+        <button name="op" value="suma" title="Sumar">+</button>
+        <button name="op" value="resta" title="Restar">−</button>
+        <button name="op" value="mult" title="Multiplicar">×</button>
+        <button name="op" value="div" title="Dividir">÷</button>
+        <button name="op" value="pot" class="chica" title="A elevado a B">A^B</button>
+        <button name="op" value="mod" class="chica" title="Residuo">mod</button>
+    </div>
+    @if (Model.Resultado is not null)
+    {
+        <div class="lcd @(Model.HayError ? "error" : "")">@Model.Resultado</div>
+    }
+    <p class="acciones"><a class="btn-sec" asp-page="/Calculadora" asp-page-handler="Limpiar">Limpiar</a></p>
+</form>

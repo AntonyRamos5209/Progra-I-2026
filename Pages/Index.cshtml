@@ -1,0 +1,82 @@
+@page
+@model PaginaWebOficial.Pages.IndexModel
+@{
+    var rol = ViewContext.HttpContext.Session.GetString("Rol") ?? "";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Seccion"] = "inicio";
+}
+
+<section class="hero">
+    <span class="sobre-titulo">CENTRO DE GESTIÓN DIGITAL</span>
+    <h1>Bienvenido al Centro de Gestión Digital</h1>
+    <p>Desde este espacio puedes gestionar registros, utilizar herramientas, responder el cuestionario y consultar las actividades realizadas.</p>
+</section>
+
+@if (rol != "Cliente") {
+<h2 class="seccion-titulo">Gestión de Registros</h2>
+<p class="sub">Selecciona uno de los cinco formularios para agregar, consultar, modificar, eliminar o buscar información.</p>
+<div class="menu">
+    <a class="opcion" style="--c:#1f4e9c" asp-page="/Registros/Crud" asp-route-tipo="Clientes">
+        <span class="icono">👥</span><strong>Clientes</strong>
+        <span class="txt">Registra y consulta los datos de tus clientes, como nombre, correo electrónico y teléfono. También puedes actualizar su información o eliminar registros.</span>
+        <span class="ir">Abrir formulario →</span>
+    </a>
+    <a class="opcion" style="--c:#0f766e" asp-page="/Registros/Crud" asp-route-tipo="Productos">
+        <span class="icono">📦</span><strong>Productos</strong>
+        <span class="txt">Administra el catálogo de productos con su descripción, precio y existencias. Busca artículos y mantén actualizado el inventario.</span>
+        <span class="ir">Abrir formulario →</span>
+    </a>
+    <a class="opcion" style="--c:#a8651a" asp-page="/Registros/Crud" asp-route-tipo="Proveedores">
+        <span class="icono">🚚</span><strong>Proveedores</strong>
+        <span class="txt">Guarda la información de las empresas proveedoras y sus personas de contacto. Puedes consultar, buscar y modificar sus datos.</span>
+        <span class="ir">Abrir formulario →</span>
+    </a>
+    <a class="opcion" style="--c:#5b3fa0" asp-page="/Registros/Crud" asp-route-tipo="Categorias">
+        <span class="icono">🗂️</span><strong>Categorías</strong>
+        <span class="txt">Organiza los elementos mediante categorías y descripciones. Agrega nuevas clasificaciones, edítalas o localiza una ya registrada.</span>
+        <span class="ir">Abrir formulario →</span>
+    </a>
+    @if (rol == "Dueño")
+    {
+        <a class="opcion" style="--c:#9b1c31" asp-page="/Registros/Crud" asp-route-tipo="Empleados">
+            <span class="icono">🧑‍💼</span><strong>Empleados</strong>
+            <span class="txt">Administra los datos del personal, incluyendo nombre, cargo y medios de contacto. También permite buscar y actualizar la información.</span>
+            <span class="ir">Abrir formulario →</span>
+        </a>
+    }
+</div>
+}
+
+@if (rol == "Cliente") {
+    <h2 class="seccion-titulo">Tienda</h2>
+    <div class="menu"><a class="opcion" style="--c:#0f766e" asp-page="/Tienda/Index"><span class="icono">🛒</span><strong>Tienda</strong><span class="txt">Consulta productos disponibles, agrega varios al carrito o compra un producto individual.</span><span class="ir">Abrir tienda →</span></a><a class="opcion" style="--c:#5b3fa0" asp-page="/Tienda/Carrito"><span class="icono">🛍️</span><strong>Carrito de compras</strong><span class="txt">Revisa cantidades y total antes de confirmar la compra.</span><span class="ir">Ver carrito →</span></a></div>
+}
+@if (rol == "Dueño") {
+    <h2 class="seccion-titulo">Administración del personal</h2>
+    <div class="menu"><a class="opcion" style="--c:#5b3fa0" asp-page="/Nomina"><span class="icono">⏱️</span><strong>Control de jornadas y pagos</strong><span class="txt">Consulta empleados, horas trabajadas, entradas, salidas y pago acumulado. Configura la tarifa por hora individual.</span><span class="ir">Administrar jornadas →</span></a></div>
+}
+<h2 class="seccion-titulo">Herramientas de Apoyo</h2>
+<p class="sub">Utiliza estas opciones para realizar operaciones y consultar las actividades de la aplicación.</p>
+<div class="menu herramientas">
+    <a class="opcion" style="--c:#1f4e9c" asp-page="/Calculadora">
+        <span class="icono">🧮</span><strong>Calculadora</strong>
+        <span class="txt">Resuelve operaciones de suma, resta, multiplicación y división. También calcula potencias y residuos, mostrando el resultado de cada operación.</span>
+        <span class="ir">Abrir →</span>
+    </a>
+    <a class="opcion" style="--c:#0f766e" asp-page="/Conversor">
+        <span class="icono">💱</span><strong>Conversor</strong>
+        <span class="txt">Convierte cantidades entre distintas monedas y unidades de longitud. Solo ingresa el valor, selecciona las unidades de origen y destino.</span>
+        <span class="ir">Abrir →</span>
+    </a>
+    <a class="opcion" style="--c:#5b3fa0" asp-page="/Quiz">
+        <span class="icono">📝</span><strong>Quiz</strong>
+        <span class="txt">Pon a prueba tus conocimientos sobre los botones, formularios y herramientas del portal. Al finalizar podrás revisar tu puntaje y las respuestas correctas.</span>
+        <span class="ir">Abrir →</span>
+    </a>
+    <a class="opcion" style="--c:#a8651a" asp-page="/Historial">
+        <span class="icono">🕘</span><strong>Historial</strong>
+        <span class="txt">Consulta las actividades realizadas en cada sección: accesos, búsquedas, operaciones, conversiones, cambios en registros y resultados del quiz.</span>
+        <span class="ir">Ver historial →</span>
+    </a>
+    <a class="opcion" style="--c:#9b1c31" asp-page="/Salir"><span class="icono">🚪</span><strong>Salir</strong><span class="txt">Finaliza la sesión de forma segura.</span><span class="ir">Salir →</span></a>
+</div>

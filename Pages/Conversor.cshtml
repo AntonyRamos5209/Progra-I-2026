@@ -1,0 +1,59 @@
+@page
+@model PaginaWebOficial.Pages.ConversorModel
+@{
+    ViewData["Title"] = "Conversor";
+    ViewData["Seccion"] = "conv";
+    ViewData["Regreso"] = true;
+}
+
+<h1 class="titulo">Conversor</h1>
+<div class="dos">
+    <form method="post" asp-page-handler="Moneda" class="panel">
+        <h2>💵 Monedas</h2>
+        <label>Cantidad <input type="number" name="Monto" step="any" min="0" value="@(Model.Tipo == "moneda" ? Model.Monto : null)" required /></label>
+        <label>De
+            <select name="De">
+                @foreach (var codigo in ConversorModel.Monedas.Keys)
+                {
+                    <option value="@codigo" selected="@(codigo == (Model.Tipo == "moneda" ? Model.De : "USD"))">@codigo</option>
+                }
+            </select>
+        </label>
+        <label>A
+            <select name="Hacia">
+                @foreach (var codigo in ConversorModel.Monedas.Keys)
+                {
+                    <option value="@codigo" selected="@(codigo == (Model.Tipo == "moneda" ? Model.Hacia : "EUR"))">@codigo</option>
+                }
+            </select>
+        </label>
+        <button class="ancho" type="submit">Convertir moneda</button>
+        @if (Model.Tipo == "moneda" && Model.Resultado is not null) { <div class="lcd">@Model.Resultado</div> }
+        @if (Model.Tipo == "moneda" && Model.Error is not null) { <div class="lcd error">@Model.Error</div> }
+    </form>
+
+    <form method="post" asp-page-handler="Longitud" class="panel">
+        <h2>📏 Longitud</h2>
+        <label>Cantidad <input type="number" name="Monto" step="any" min="0" value="@(Model.Tipo == "longitud" ? Model.Monto : null)" required /></label>
+        <label>De
+            <select name="De">
+                @foreach (var unidad in ConversorModel.Longitudes.Keys)
+                {
+                    <option value="@unidad" selected="@(unidad == (Model.Tipo == "longitud" ? Model.De : "m"))">@unidad</option>
+                }
+            </select>
+        </label>
+        <label>A
+            <select name="Hacia">
+                @foreach (var unidad in ConversorModel.Longitudes.Keys)
+                {
+                    <option value="@unidad" selected="@(unidad == (Model.Tipo == "longitud" ? Model.Hacia : "ft"))">@unidad</option>
+                }
+            </select>
+        </label>
+        <button class="ancho" type="submit">Convertir longitud</button>
+        @if (Model.Tipo == "longitud" && Model.Resultado is not null) { <div class="lcd">@Model.Resultado</div> }
+        @if (Model.Tipo == "longitud" && Model.Error is not null) { <div class="lcd error">@Model.Error</div> }
+    </form>
+</div>
+<p class="nota">Las tasas de cambio son aproximadas y fijas. Puedes modificarlas en <code>Pages/Conversor.cshtml.cs</code>.</p>

@@ -1,0 +1,3 @@
+using Microsoft.AspNetCore.Mvc; using Microsoft.AspNetCore.Mvc.RazorPages; using Microsoft.EntityFrameworkCore; using PaginaWebOficial.Data;
+namespace PaginaWebOficial.Pages;
+public class SalirModel:PageModel {private readonly AppDbContext db;public SalirModel(AppDbContext d)=>db=d;public void OnGet(){} public async Task<IActionResult> OnPostCerrarPestanaAsync(){int? id=HttpContext.Session.GetInt32("JornadaId");if(id.HasValue){var j=await db.JornadasEmpleados.FirstOrDefaultAsync(x=>x.Id==id.Value && x.Fin==null);if(j!=null){j.Fin=DateTime.Now;await db.SaveChangesAsync();}}HttpContext.Session.Clear();return RedirectToPage("/Acceso");}}

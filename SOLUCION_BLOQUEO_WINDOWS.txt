@@ -1,0 +1,23 @@
+WEB FINAL - ERROR 0x800711C7 AL CARGAR LA DLL
+
+IMPORTANTE
+Este mensaje significa que una politica de Windows rechazo la carga de PaginaWebOficial.dll. GitHub Copilot no controla ni autoriza la carga de DLL: Copilot es una herramienta de asistencia de codigo y no es la causa de este HRESULT. Cambiar C#, ocultar FileLoadException o cambiar el nombre de la DLL no elimina la politica.
+
+PASOS
+1. Extrae el ZIP en una carpeta local de desarrollo que tu equipo permita. Si es un equipo de escuela/empresa, consulta primero al administrador; una ruta distinta puede no ser suficiente si la politica es por firma o hash.
+2. Ejecuta PREPARAR_Y_COMPILAR.bat. Quita unicamente la marca de procedencia de los archivos descargados, limpia .vs/bin/obj, restaura NuGet y compila. No desactiva las protecciones de Windows.
+3. Abre Visual Studio 2026 y prueba el proyecto. Copilot puede permanecer instalado/activo: no requiere configuracion especial para ejecutar una aplicacion ASP.NET Core.
+4. Si se repite 0x800711C7, ejecuta DIAGNOSTICAR_BLOQUEO_WINDOWS.bat y conserva el informe.
+5. En Visor de eventos revisa Registros de aplicaciones y servicios > Microsoft > Windows > CodeIntegrity > Operational. Evento 3077 indica un bloqueo de App Control; 3076 es auditoria. Para AppLocker revisa Microsoft > Windows > AppLocker > EXE and DLL; evento 8004 indica bloqueo.
+6. Entrega el evento completo (nombre de archivo, proceso, PolicyName y PolicyID) al administrador. Este debe autorizar el ensamblado con una regla compatible o firmar el proyecto con un certificado de editor confiable. No crees reglas amplias para Downloads ni desactives la seguridad.
+
+POR QUE NO SE PUEDE GARANTIZAR DESDE EL ZIP
+Una politica WDAC/App Control/AppLocker se aplica a nivel de Windows. Si la regla bloquea por editor, hash, reputacion o ruta, el proyecto no tiene permiso para anularla. La compilacion correcta tampoco implica que el sistema vaya a cargar la DLL.
+
+COPILOT
+Se incluye .github/copilot-instructions.md para orientar GitHub Copilot sobre la estructura y las reglas del proyecto. Estas instrucciones ayudan a generar cambios compatibles, pero no modifican las politicas de ejecucion de Windows.
+
+DOCUMENTACION MICROSOFT
+https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/appcontrol-debugging-and-troubleshooting
+https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations
+https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/appcontrol-and-dotnet

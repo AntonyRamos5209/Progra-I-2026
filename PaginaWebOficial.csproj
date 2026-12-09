@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <RestoreDuringBuild>true</RestoreDuringBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core incluye su proveedor SQL Server y resuelve SqlClient transitivamente. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="System.ClientModel" Version="1.8.0" />
+  </ItemGroup>
+
+  <!--
+    En instalaciones de Visual Studio donde la restauración automática está desactivada,
+    este destino restaura los paquetes antes de que MSBuild intente leer project.assets.json.
+    El destino no se ejecuta durante las compilaciones de diseño del editor.
+  -->
+  <Target Name="EnsureNuGetAssetsBeforeBuild" BeforeTargets="ResolvePackageAssets" Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true' and !Exists('$(ProjectAssetsFile)')">
+    <Message Importance="High" Text="No se encontró $(ProjectAssetsFile). Restaurando paquetes NuGet automáticamente..." />
+    <Exec Command="dotnet restore &quot;$(MSBuildProjectFullPath)&quot; --configfile &quot;$(MSBuildThisFileDirectory)NuGet.Config&quot; --nologo" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <Error Condition="!Exists('$(ProjectAssetsFile)')" Text="NuGet no generó $(ProjectAssetsFile). Ejecuta RESTAURAR_Y_COMPILAR.bat y revisa el primer error de restauración." />
+  </Target>
+</Project>

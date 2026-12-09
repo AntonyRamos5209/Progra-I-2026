@@ -1,0 +1,62 @@
+@page
+@model PaginaWebOficial.Pages.Cuenta.IndexModel
+@{
+    ViewData["Title"] = "Mi cuenta y saldo";
+    ViewData["Seccion"] = "cuenta";
+    ViewData["Regreso"] = true;
+}
+<section class="hero">
+    <span class="sobre-titulo">ÁREA DEL CLIENTE</span>
+    <h1>Mi cuenta y saldo</h1>
+    <p>Administra tu saldo de compras, tarjeta de demostración y recompensas.</p>
+</section>
+@if (!string.IsNullOrWhiteSpace(Model.Mensaje)) { <div class="aviso exito" role="status">@Model.Mensaje</div> }
+@if (!string.IsNullOrWhiteSpace(Model.Error)) { <div class="aviso error" role="alert">@Model.Error</div> }
+@if (Model.Cuenta != null)
+{
+    <section class="grid-resumen cuenta-resumen">
+        <article class="tarjeta-resumen"><span>Saldo disponible</span><strong>$@Model.Cuenta.SaldoCuenta.ToString("N2")</strong><small>Dinero que agregaste a tu cuenta</small></article>
+        <article class="tarjeta-resumen"><span>Recompensas acumuladas</span><strong>$@Model.Cuenta.SaldoRecompensas.ToString("N2")</strong><small>Saldo de recompensas separado</small></article>
+        <article class="tarjeta-resumen"><span>Compras acumuladas</span><strong>$@Model.Cuenta.GastoAcumuladoRecompensas.ToString("N2")</strong><small>Progreso para la próxima recompensa</small></article>
+    </section>
+    <section class="panel">
+        <h2>Tarjeta de demostración</h2>
+        <p class="nota-seguridad">Este módulo simula una billetera interna para el proyecto escolar. Usa únicamente números ficticios para la demostración. Nunca ingreses una tarjeta bancaria real. El sistema guarda solo los últimos cuatro dígitos y un hash del PIN; no procesa pagos bancarios.</p>
+        @if (Model.Cuenta.TarjetaVinculada)
+        {
+            <div class="tarjeta-demo">
+                <span>CENTRO DE GESTIÓN DIGITAL</span>
+                <strong>@Model.Cuenta.TarjetaDemo</strong>
+                <small>Vence: @(Model.Cuenta.TarjetaVencimientoMes.HasValue ? Model.Cuenta.TarjetaVencimientoMes.Value.ToString("00") : "--")/@Model.Cuenta.TarjetaVencimientoAnio</small>
+                <small>PIN protegido · no se muestra</small>
+            </div>
+            <form method="post" asp-page-handler="Desvincular" onsubmit="return confirm('¿Deseas desvincular la tarjeta de demostración? El saldo no se perderá.');">
+                <button class="btn-sec" type="submit">Desvincular tarjeta</button>
+            </form>
+            <hr />
+            <h3>Ingresar dinero a cuenta</h3>
+            <form method="post" asp-page-handler="IngresarDinero" class="form-grid">
+                <div><label asp-for="Monto">Monto a ingresar ($)</label><input asp-for="Monto" type="number" min="0.01" max="10000" step="0.01" required /></div>
+                <div><label asp-for="PinConfirmacion">PIN de la tarjeta demo</label><input asp-for="PinConfirmacion" type="password" inputmode="numeric" minlength="4" maxlength="6" required /></div>
+                <div class="ancho-completo"><button class="btn" type="submit">Agregar dinero al saldo</button></div>
+            </form>
+        }
+        else
+        {
+            <p>No tienes una tarjeta vinculada. Registra una tarjeta de demostración para habilitar las recargas.</p>
+            <form method="post" asp-page-handler="Vincular" class="form-grid">
+                <div class="ancho-completo"><label asp-for="NumeroTarjetaDemo">Número de tarjeta ficticia (16 dígitos)</label><input asp-for="NumeroTarjetaDemo" type="text" inputmode="numeric" autocomplete="off" maxlength="16" minlength="16" pattern="[0-9]{16}" placeholder="Ej. 4000000000001234" required /></div>
+                <div><label asp-for="Pin">PIN de demostración (4 a 6 números)</label><input asp-for="Pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required /></div>
+                <div><label asp-for="MesVencimiento">Mes de vencimiento</label><select asp-for="MesVencimiento" required><option value="">Mes</option>@for (int m = 1; m <= 12; m++) { <option value="@m">@m.ToString("00")</option> }</select></div>
+                <div><label asp-for="AnioVencimiento">Año de vencimiento</label><input asp-for="AnioVencimiento" type="number" min="@DateTime.Today.Year" max="2099" value="@DateTime.Today.AddYears(2).Year" required /></div>
+                <div class="ancho-completo"><button class="btn" type="submit">Vincular tarjeta de demostración</button></div>
+            </form>
+        }
+    </section>
+    <section class="panel">
+        <h2>Programa de recompensas</h2>
+        <p>Por cada $400 acumulados en compras completadas, recibes una recompensa del 2% ($8). Las recompensas se guardan por separado del saldo que ingresas y no se mezclan con él.</p>
+        <p><strong>Progreso actual:</strong> $@((Model.Cuenta.GastoAcumuladoRecompensas % 400m).ToString("N2")) de $400.00</p>
+        <div class="barra-recompensa"><span style="width:@((double)(Model.Cuenta.GastoAcumuladoRecompensas % 400m / 400m * 100m))%"></span></div>
+    </section>
+}

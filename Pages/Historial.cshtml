@@ -1,0 +1,132 @@
+@page
+@model PaginaWebOficial.Pages.HistorialModel
+@{
+    ViewData["Title"] = "Historial";
+    ViewData["Seccion"] = "hist";
+    ViewData["Regreso"] = true;
+}
+
+<section class="historial-encabezado">
+    <div>
+        <span class="sobre-titulo historial-kicker">REGISTRO DE ACTIVIDAD</span>
+        <h1 class="titulo">Historial del sistema</h1>
+        <p class="sub">Busca y consulta las actividades y compras que puedes ver según tu cuenta.</p>
+    </div>
+    <div class="historial-usuario">
+        <span class="historial-avatar">@Model.UsuarioActual.Substring(0, Math.Min(1, Model.UsuarioActual.Length)).ToUpperInvariant()</span>
+        <span><strong>@Model.UsuarioActual</strong>@if (Model.EsDueno) { <small>Dueño</small> }</span>
+    </div>
+</section>
+
+<div class="resumen-historial">
+    <article class="resumen-historial-card"><span class="resumen-icono">↻</span><div><small>Actividades encontradas</small><strong>@Model.Total</strong></div></article>
+    <article class="resumen-historial-card"><span class="resumen-icono">🛍</span><div><small>Compras encontradas</small><strong>@Model.Compras.Count</strong></div></article>
+    <article class="resumen-historial-card"><span class="resumen-icono">⌕</span><div><small>Cuenta consultada</small><strong class="texto-resumen">@Model.UsuarioActual</strong></div></article>
+</div>
+
+<section class="panel historial-panel">
+    <div class="encabezado-listado">
+        <div>
+            <h2>Actividad por usuario</h2>
+            <p class="nota">
+                @if (Model.EsDueno) { <text>Vista completa de las actividades del dueño, empleados y clientes.</text> }
+                else if (Model.EsEmpleado) { <text>Se muestran tus actividades y las compras realizadas por los clientes.</text> }
+                else { <text>Solo puedes consultar la actividad de tu propia cuenta.</text> }
+            </p>
+        </div>
+    </div>
+
+    <form method="get" asp-page="/Historial" id="formBusquedaHistorial" class="historial-busqueda @(string.IsNullOrWhiteSpace(Model.Buscar) ? "" : "abierta")">
+        @if (Model.Filtro != "Todos") { <input type="hidden" name="cat" value="@Model.Filtro" /> }
+        <button type="button" id="alternarBusquedaHistorial" class="historial-lupa" aria-label="Abrir búsqueda" aria-expanded="@(!string.IsNullOrWhiteSpace(Model.Buscar) ? "true" : "false")" aria-controls="contenidoBusquedaHistorial">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 5 5"></path></svg>
+        </button>
+        <div class="historial-busqueda-contenido" id="contenidoBusquedaHistorial">
+            <label class="busqueda-campo" for="buscarHistorial"><input id="buscarHistorial" type="search" name="q" value="@Model.Buscar" maxlength="100" placeholder="Buscar por usuario, módulo, acción, producto o cliente..." /></label>
+            <button type="submit" class="btn-buscar-historial">Buscar</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Buscar)) { <a class="btn-sec" asp-page="/Historial">Limpiar</a> }
+        </div>
+    </form>
+
+    <div class="filtros">
+        <a class="@(Model.Filtro == "Todos" ? "activo" : "")" asp-page="/Historial" asp-route-q="@Model.Buscar">Todos (@Model.Total)</a>
+        @foreach (var categoria in Model.Categorias)
+        {
+            <a class="@(Model.Filtro == categoria ? "activo" : "")" asp-page="/Historial" asp-route-cat="@categoria" asp-route-q="@Model.Buscar">@categoria</a>
+        }
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="vacio"><strong>No hay actividades que coincidan con la búsqueda.</strong><br />Prueba con otro texto o limpia el filtro.</div>
+    }
+    else
+    {
+        <div class="scroll">
+            <table class="tabla tabla-historial">
+                <thead><tr><th>Fecha y hora</th><th>Usuario</th>@if (Model.EsDueno) { <th>Rol</th> }<th>Módulo</th><th>Acción</th><th>Detalle</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fecha">@item.Fecha.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        <td><strong>@item.UsuarioNombre</strong></td>
+                        @if (Model.EsDueno) { <td><span class="badge">@item.UsuarioRol</span></td> }
+                        <td><span class="badge badge-modulo">@item.Categoria</span></td>
+                        <td>@item.Accion</td>
+                        <td class="det">@item.Detalle</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.EsDueno && Model.Total > 0)
+        {
+            <form method="post" asp-page-handler="Limpiar" class="acciones" onsubmit="return confirm('¿Limpiar el historial de actividades? Las compras y sus detalles no se eliminarán.');">
+                <button class="peligro" type="submit">Limpiar historial de actividades</button>
+            </form>
+        }
+    }
+</section>
+
+<section class="panel historial-panel">
+    <div class="encabezado-listado"><div><h2>Compras de la tienda</h2><p class="nota">@if (Model.EsCliente) { <text>Solo se muestran tus propias compras.</text> } else { <text>Detalle de las compras de los clientes, con productos, cantidades y total pagado.</text> }</p></div></div>
+    @if (Model.Compras.Count == 0)
+    {
+        <div class="vacio">No hay compras que coincidan con la búsqueda.</div>
+    }
+    else
+    {
+        <div class="scroll">
+            <table class="tabla tabla-historial"><thead><tr><th>Fecha</th><th>Cliente</th><th>Productos comprados</th><th>Total</th></tr></thead>
+                <tbody>
+                @foreach (var compra in Model.Compras)
+                {
+                    <tr><td class="fecha">@compra.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td><strong>@compra.NombreCliente</strong></td>
+                        <td class="det">@foreach (var detalle in compra.Detalles) { <div class="detalle-compra"><span>@detalle.ProductoNombre</span><span>x @detalle.Cantidad</span><strong>$@detalle.Subtotal.ToString("0.00")</strong></div> }</td>
+                        <td><strong class="total-compra">$@compra.Total.ToString("0.00")</strong></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+<script>
+(() => {
+    const form = document.getElementById('formBusquedaHistorial');
+    const toggle = document.getElementById('alternarBusquedaHistorial');
+    const input = document.getElementById('buscarHistorial');
+    if (!form || !toggle || !input) return;
+
+    toggle.addEventListener('click', () => {
+        const abierta = form.classList.toggle('abierta');
+        toggle.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+        toggle.setAttribute('aria-label', abierta ? 'Cerrar búsqueda' : 'Abrir búsqueda');
+        if (abierta) input.focus();
+        else if (!input.value.trim()) input.blur();
+    });
+})();
+</script>
+}
